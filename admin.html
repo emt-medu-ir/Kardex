@@ -27,8 +27,10 @@ th { background: #f0f0f0; }
   <form id="form">
     <input name="name" id="inp-name" placeholder="نام (فارسی)" required>
     <input name="english_name" id="inp-english_name" placeholder="نام انگلیسی" style="direction: ltr; text-align: left;" required>
+    
     <input name="family" id="inp-family" placeholder="نام خانوادگی (فارسی)" required>
     <input name="english_family" id="inp-english_family" placeholder="نام خانوادگی انگلیسی" style="direction: ltr; text-align: left;" required>
+    
     <input name="national_id" placeholder="کد ملی" required>
     <input name="father_name" placeholder="نام پدر">
     <input name="birth_date" placeholder="تاریخ تولد">
@@ -52,7 +54,7 @@ th { background: #f0f0f0; }
     <input name="doctor_date" placeholder="تاریخ مراجعه پزشک">
     <input name="medical_code" placeholder="کد نظام پزشکی">
     
-    <!-- لیست گواهینامه‌ها بر اساس درخواست شما -->
+    <!-- لیست گواهینامه‌ها -->
     <select name="license_type" required>
       <option value="پایه سوم">پایه سوم</option>
       <option value="پایه دوم">پایه دوم</option>
@@ -106,22 +108,54 @@ function randomize() {
 }
 randomize();
 
-// تبدیل حروف فارسی به انگلیسی برای نام و نام خانوادگی
-const faToEnMap = {
-  'آ':'a','ا':'a','ب':'b','پ':'p','ت':'t','ث':'s','ج':'j','چ':'ch','ح':'h','خ':'kh',
-  'د':'d','ذ':'z','ر':'r','ز':'z','ژ':'zh','س':'s','ش':'sh','ص':'s','ض':'z','ط':'t',
-  'ظ':'z','ع':'a','غ':'gh','ف':'f','ق':'gh','ک':'k','گ':'g','ل':'l','م':'m','ن':'n',
-  'و':'v','ه':'h','ی':'y',' ':' ','‌':''
-};
-function toEnglish(s) {
-  return s.split('').map(c => faToEnMap[c] ?? c).join('').toUpperCase();
+// ==========================================
+// بخش تبدیل هوشمند نام فارسی به انگلیسی (از کد شما)
+// ==========================================
+const D = {};
+function add(s){s.split("|").forEach(e=>{const p=e.trim().split(" ");const fa=p[0];D[fa]=p.slice(1).join(" ").split(",").map(x=>x.trim()).filter(Boolean)})}
+add(`محمد Mohammad,Muhammad,Mohamad|علی Ali|حسین Hossein,Hosein,Hussein|حسن Hassan,Hasan|رضا Reza|مهدی Mahdi,Mehdi|امیر Amir|امیرحسین Amirhossein,Amir Hossein|محمدرضا Mohammadreza,Mohammad Reza|محمدحسین Mohammadhossein|محمدامین Mohammadamin|احمد Ahmad|اکبر Akbar|اصغر Asghar|ابراهیم Ebrahim,Ibrahim|اسماعیل Esmaeil,Ismail|جواد Javad|جعفر Jafar,Jaafar|حامد Hamed|حمید Hamid|خسرو Khosrow,Khosro|رحیم Rahim|سهیل Soheil,Suhail|سیاوش Siavash,Siyavash|سیامک Siamak|عباس Abbas|عرفان Erfan,Irfan|فرهاد Farhad|فرزاد Farzad|فرشاد Farshad|فرید Farid|آرش Arash|آرمان Arman|آرین Aryan|بهرام Bahram|بابک Babak|بهزاد Behzad|پوریا Pouria,Pooria|پویا Pouya,Pooya|پدرام Pedram|پیمان Peyman,Paiman|داریوش Dariush,Dariosh|دانیال Danial,Daniel|سعید Saeed,Saeid,Saied|سینا Sina|سجاد Sajjad,Sajad|شایان Shayan|شهرام Shahram|شهاب Shahab|کاوه Kaveh|کامران Kamran|کیان Kian|کیوان Keyvan,Kayvan|مجید Majid|مسعود Masoud,Massoud|مصطفی Mostafa,Mustafa|مرتضی Morteza,Murtaza|ناصر Naser,Nasser|نیما Nima|هادی Hadi|همایون Homayoun,Humayun|هومن Hooman,Houman|یاسر Yaser,Yasser|یاسین Yasin,Yasseen|یوسف Yousef,Yusuf,Youssef|ماهان Mahan|امین Amin|علیرضا Alireza,Ali Reza|ایمان Iman,Eman|سامان Saman|سیاوش Siavash|وحید Vahid|ویدا Vida|فاطمه Fatemeh,Fatima,Fateme|زهرا Zahra|مریم Maryam,Mariam|سارا Sara,Sarah|نرگس Narges,Nargess|سمیرا Samira|الهام Elham|الهه Elaheh,Elahe|مینا Mina|نازنین Nazanin|پریسا Parisa|پریا Paria|آرزو Arezoo,Arezou,Arezu|ندا Neda|نسترن Nastaran|نگار Negar|ناهید Nahid|لیلا Leila,Leyla,Laila|لیلی Leili,Leyli|مهسا Mahsa|مهناز Mahnaz|مژگان Mozhgan,Mojgan|ژیلا Zhila,Jila|شیرین Shirin|شبنم Shabnam|شادی Shadi|ساناز Sanaz|سحر Sahar|سپیده Sepideh|زینب Zeinab,Zaynab,Zainab|رعنا Rana|رویا Roya|راحله Raheleh,Rahele|فرزانه Farzaneh,Farzane|عاطفه Atefeh,Atefe|عسل Asal|غزل Ghazal|هانیه Haniyeh,Haniye|هلیا Helia|هستی Hasti|یاسمن Yasaman,Yasaman|یگانه Yeganeh,Yegane|پرستو Parastoo,Parastou|پروین Parvin|بهار Bahar|بنفشه Banafsheh,Banafshe|ترانه Taraneh,Tarane|تینا Tina|الناز Elnaz|ملیکا Melika|محدثه Mohaddeseh,Mohadeseh|معصومه Masoumeh,Masoomeh|طاهره Tahereh,Tahere|کیمیا Kimia|کتایون Katayoun,Katayun|نیلوفر Niloofar,Niloufar|شیما Shima|سمانه Samaneh,Samane|مهشید Mahshid|آیدا Aida,Ayda|آتنا Atena,Athena|ستایش Setayesh|پگاه Pegah|مائده Maedeh,Maede|فرناز Farnaz|مهتاب Mahtab|رها Raha
+احمدی Ahmadi|محمدی Mohammadi,Mohamadi|حسینی Hosseini,Hoseini,Hosseyni|رضایی Rezaei,Rezaee,Rezaie|موسوی Mousavi,Musavi,Moosavi|کریمی Karimi|جعفری Jafari|صادقی Sadeghi,Sadeqi|قاسمی Ghasemi,Qasemi|کاظمی Kazemi|اکبری Akbari|علوی Alavi|نوری Nouri,Noori|رحیمی Rahimi|رحمانی Rahmani|یوسفی Yousefi,Yusefi|هاشمی Hashemi|صالحی Salehi|عباسی Abbasi|طاهری Taheri|فرهادی Farhadi|نظری Nazari|حیدری Heidari,Haydari|زارعی Zarei,Zaree|شریفی Sharifi|میرزایی Mirzaei,Mirzaie|عظیمی Azimi|اسدی Asadi|باقری Bagheri,Bagheri|بهرامی Bahrami|تقوی Taghavi,Taqavi|جلالی Jalali|خسروی Khosravi|دهقان Dehghan|رستمی Rostami|سلطانی Soltani|شیرازی Shirazi|طباطبایی Tabatabaei,Tabatabaie|عسگری Asgari,Askari|غفاری Ghaffari,Ghafari|فتحی Fathi|قربانی Ghorbani,Qorbani|کیانی Kiani|گلزار Golzar|لطفی Lotfi|مرادی Moradi|مهدوی Mahdavi|ناصری Naseri|نجفی Najafi|هدایتی Hedayati|همتی Hemmati|اصفهانی Esfahani,Isfahani|تهرانی Tehrani|حسنی Hasani,Hassani|قنبری Ghanbari|سعیدی Saeedi,Saidi|ابراهیمی Ebrahimi|اسماعیلی Esmaeili|کاشانی Kashani|مختاری Mokhtari|برزگر Barzegar|امیری Amiri|صفری Safari|شفیعی Shafiei|فرجی Faraji|جوادی Javadi|عزیزی Azizi|رضوی Razavi|سبحانی Sobhani|ملکی Maleki|پاکزاد Pakzad|کریم Karim|حسینی‌نژاد Hosseininejad`);
+
+const C={ب:"b",پ:"p",ت:"t",ث:"s",ج:"j",چ:"ch",ح:"h",خ:"kh",د:"d",ذ:"z",ر:"r",ز:"z",ژ:"zh",س:"s",ش:"sh",ص:"s",ض:"z",ط:"t",ظ:"z",غ:"gh",ف:"f",ق:"gh",ک:"k",ك:"k",گ:"g",ل:"l",م:"m",ن:"n"};
+const SUF=[["زاده","zadeh"],["نژاد","nejad"],["پور","pour"],["فر","far"],["نیا","nia"],["زاد","zad"]];
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function norm(w){return w.replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u064B-\u0652\u200c\u200f]/g,"").replace(/ۀ/g,"ه").trim()}
+function rule(w){
+ for(const [f,e] of SUF){if(w.length>f.length+1&&w.endsWith(f)){const h=rule(w.slice(0,-f.length));return h+e}}
+ let o="";const n=w.length;
+ for(let i=0;i<n;i++){const c=w[i],nx=w[i+1],pv=w[i-1],end=i===n-1,st=i===0;
+  if(c==="آ"){o+=st?"a":"a";continue}
+  if(c==="ا"){o+=st?"e":"a";if(st&&nx&&"بپتثجچحخدذرزژسشصضطظغفقکگلمن".includes(nx)&&(w[i+2]==="ا"||w[i+2]==="ی"||w[i+2]==="و"))o="a";continue}
+  if(c==="ع"){if(!st)o+="";else o+="a";continue}
+  if(c==="ء"||c==="ئ"||c==="ؤ"){continue}
+  if(c==="و"){o+=st?"v":(end?"o":(nx==="ا"||nx==="ی"?"v":"ou"));continue}
+  if(c==="ی"){o+=(st||nx==="ا"||(pv&&"اوآ".includes(pv)))?"y":"i";continue}
+  if(c==="ه"){o+=end?"eh":"h";continue}
+  if(C[c]!==undefined){o+=C[c];if(st&&nx&&C[nx]!==undefined)o+="a"}
+ }
+ return o.replace(/^e(?=[bcdfghjklmnpqrstvwxyz])/,"E").replace(/aa+/g,"a")
 }
+function conv(w){
+ const k=norm(w);
+ if(D[k])return{fa:w,en:D[k][0],alts:D[k].slice(1),exact:true};
+ return{fa:w,en:cap(rule(k)),alts:[],exact:false}
+}
+
+// اتصال تبدیل به فرم
 document.getElementById('inp-name').addEventListener('input', e => {
-  document.getElementById('inp-english_name').value = toEnglish(e.target.value);
+    const val = e.target.value.trim();
+    if(!val) { document.getElementById('inp-english_name').value = ''; return; }
+    const converted = val.split(/\s+/).map(conv).map(x => x.en).join(' ');
+    document.getElementById('inp-english_name').value = converted;
 });
+
 document.getElementById('inp-family').addEventListener('input', e => {
-  document.getElementById('inp-english_family').value = toEnglish(e.target.value);
+    const val = e.target.value.trim();
+    if(!val) { document.getElementById('inp-english_family').value = ''; return; }
+    const converted = val.split(/\s+/).map(conv).map(x => x.en).join(' ');
+    document.getElementById('inp-english_family').value = converted;
 });
+// ==========================================
 
 // فشرده‌سازی و پیش‌نمایش عکس
 photoInput.addEventListener('change', e => {
@@ -155,7 +189,7 @@ document.getElementById('form').addEventListener('submit', async e => {
   if (data.created_at) {
     data.created_at = new Date(data.created_at).toISOString();
   } else {
-    data.created_at = new Date().toISOString(); // اگر تاریخ انتخاب نشد، تاریخ امروز
+    data.created_at = new Date().toISOString();
   }
 
   try {
@@ -193,7 +227,6 @@ async function loadList() {
     data.forEach(d => {
       const tr = document.createElement('tr');
       
-      // تبدیل تاریخ به شمسی
       let formattedDate = '---';
       if (d.created_at) {
           try {
