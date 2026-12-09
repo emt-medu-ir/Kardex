@@ -17,20 +17,25 @@ table { width: 100%; border-collapse: collapse; font-size: 13px; font-weight: bo
 td, th { border: 1.5px solid #000; padding: 6px 8px; vertical-align: middle; }
 .label { font-weight: bold; color: #000; white-space: nowrap; }
 .value { font-family: 'Courier New', monospace; font-size: 14px; color: #000; font-weight: bold; }
+
 .header-table td { border: none; border-bottom: 2.5px solid #000; }
 .header-right { text-align: right; line-height: 1.8; font-size: 13px; font-weight: bold; }
 .header-center { text-align: center; }
-.logo-container { width: 160px; height: 160px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+.logo-container { width: 100px; height: 100px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
 .logo-container img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .header-left { text-align: left; vertical-align: top; padding-top: 10px; }
-.photo-box { width: 25mm; height: 35mm; border: 1.5px solid #000; background: #eee; position: absolute; top: 30mm; left: 15mm; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #666; z-index: 10; overflow: hidden; }
+
+.photo-box { width: 25mm; height: 35mm; border: 1.5px solid #000; background: #eee; position: absolute; top: 25mm; left: 15mm; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #666; z-index: 10; overflow: hidden; }
 .photo-box img { width: 100%; height: 100%; object-fit: cover; }
-.stamp-box { position: absolute; top: 50mm; left: 35mm; border: 2px solid #2e8b57; color: #2e8b57; padding: 5px 15px; transform: rotate(-15deg); font-size: 22px; font-weight: bold; opacity: .7; z-index: 10; background: rgba(255,255,255,0.9); }
+
+.stamp-box { position: absolute; top: 40mm; left: 30mm; border: 2px solid #2e8b57; color: #2e8b57; padding: 5px 15px; transform: rotate(-15deg); font-size: 22px; font-weight: bold; opacity: .7; z-index: 10; background: rgba(255,255,255,0.9); }
+
 .btn-group { position: fixed; top: 15px; left: 15px; z-index: 100; display: flex; gap: 10px; }
 .action-btn { padding: 12px 20px; color: #fff; border: 0; border-radius: 6px; font-size: 15px; cursor: pointer; font-family: Tahoma; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,.3); transition: 0.2s; }
 .action-btn:hover { opacity: 0.9; transform: translateY(-2px); }
 .btn-pdf { background: #dc3545; }
 .btn-img { background: #28a745; }
+
 @media print { body { background: #fff; padding: 0; } .page { box-shadow: none; margin: 0; } .btn-group { display: none; } }
 </style>
 </head>
@@ -49,7 +54,7 @@ td, th { border: 1.5px solid #000; padding: 6px 8px; vertical-align: middle; }
         <div style="border: 1.5px solid #000; padding: 2px 5px; display: inline-block; margin-bottom: 5px;">
           <span class="value" id="field-letter_number">---</span>
         </div>
-        <div style="text-align: right; margin-top: 10px;">
+        <div style="text-align: right; margin-top: 5px;">
           <svg id="barcode-svg"></svg>
         </div>
       </td>
@@ -64,6 +69,7 @@ td, th { border: 1.5px solid #000; padding: 6px 8px; vertical-align: middle; }
     </tr>
   </table>
 
+  <!-- عکس و مهر دقیقا طبق عکس اول -->
   <div class="photo-box" id="photo-box">عکس<br>اینجا</div>
   <div class="stamp-box">تایید شد</div>
 
@@ -193,7 +199,7 @@ async function init() {
         document.getElementById('verify-text').textContent = verifyText;
         document.getElementById('tracking-code-display').textContent = d.tracking_code || '---';
 
-        // بارکد بدون متن
+        // بارکد لوله‌ای بدون متن
         const barcodeValue = d.letter_number || d.tracking_code || d.national_id || '123456';
         try {
             JsBarcode("#barcode-svg", barcodeValue, {
@@ -205,6 +211,7 @@ async function init() {
             });
         } catch(e) { console.error("خطا در ساخت بارکد", e); }
 
+        // کیو آر کد
         const bigQrSrc = generateQRCode(verifyText, 400, 1);
         document.getElementById('qr-code').src = bigQrSrc;
 
