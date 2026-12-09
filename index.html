@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>فرم درخواست صدور</title>
+<!-- کتابخانه‌ها -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 
 <style>
@@ -20,6 +20,7 @@ body {
   display: flex;
   justify-content: center;
 }
+
 .page {
   width: 210mm;
   height: 297mm;
@@ -29,6 +30,7 @@ body {
   box-shadow: 0 0 15px rgba(0,0,0,.5);
   overflow: hidden;
 }
+
 table { width: 100%; border-collapse: collapse; font-size: 13px; font-weight: bold; }
 td, th { border: 1.5px solid #000; padding: 6px 8px; vertical-align: middle; }
 .label { font-weight: bold; color: #000; white-space: nowrap; }
@@ -37,8 +39,10 @@ td, th { border: 1.5px solid #000; padding: 6px 8px; vertical-align: middle; }
 .header-table td { border: none; border-bottom: 2.5px solid #000; }
 .header-right { text-align: right; line-height: 1.8; font-size: 13px; font-weight: bold; }
 .header-center { text-align: center; }
+
 .logo-container { width: 160px; height: 160px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
 .logo-container img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
 .header-left { text-align: left; vertical-align: top; padding-top: 10px; }
 
 .photo-box {
@@ -96,11 +100,6 @@ td, th { border: 1.5px solid #000; padding: 6px 8px; vertical-align: middle; }
         <div style="border: 1.5px solid #000; padding: 2px 5px; display: inline-block; margin-bottom: 5px;">
           <span class="value" id="field-letter_number">---</span>
         </div>
-        
-        <!-- بارکد خط‌خطی -->
-        <div style="text-align: right; margin-top: 10px;">
-          <svg id="barcode-svg"></svg>
-        </div>
       </td>
       
       <td class="header-center" style="width: 30%;">
@@ -139,7 +138,7 @@ td, th { border: 1.5px solid #000; padding: 6px 8px; vertical-align: middle; }
       <td colspan="4" style="background:#e0e0e0; font-weight:bold; font-size:13px; padding:4px 8px;">آدرس:</td>
     </tr>
     <tr>
-      <td colspan="2"><span class="label">شهرستان:</span> <span class="value" id="field-city">---</span></td>
+      <td colspan="2"><span class="label">شهرستان:</span> <span class="value">مشهد</span></td>
       <td colspan="2"><span class="label">منطقه:</span> <span class="value">---</span></td>
     </tr>
     <tr>
@@ -183,7 +182,7 @@ td, th { border: 1.5px solid #000; padding: 6px 8px; vertical-align: middle; }
     
     <div style="display:flex; align-items:center; gap: 15px; flex-shrink: 0;">
       <div style="text-align:center;">
-        <img id="qr-code" style="width:42mm; height:42mm; object-fit:contain;" alt="QR">
+        <img id="qr-code" style="width:60mm; height:60mm; object-fit:contain;" alt="QR">
         <div style="font-size:11px; margin-top:2px; font-family: monospace; font-weight:bold;" id="tracking-code-display">---</div>
       </div>
     </div>
@@ -196,20 +195,27 @@ const API_URL = "https://kardex.asnadir361.workers.dev";
 const params = new URLSearchParams(location.search);
 const applicantId = params.get('id');
 
+// تابع تولید کیوآر کد با کتابخانه qrcode-generator
 function generateQRCode(text, size, margin = 1) {
-    const qr = qrcode(0, 'H');
+    const qr = qrcode(0, 'H'); // H = بالاترین کیفیت خطا
     qr.addData(text);
     qr.make();
     const n = qr.getModuleCount();
     const cellSize = size / (n + margin * 2);
+    
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = size;
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size);
+    
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, size, size);
     ctx.fillStyle = '#000';
+    
     for (let r = 0; r < n; r++) {
         for (let c = 0; c < n; c++) {
-            if (qr.isDark(r, c)) ctx.fillRect((c + margin) * cellSize, (r + margin) * cellSize, cellSize, cellSize);
+            if (qr.isDark(r, c)) {
+                ctx.fillRect((c + margin) * cellSize, (r + margin) * cellSize, cellSize, cellSize);
+            }
         }
     }
     return canvas.toDataURL('image/png');
@@ -217,12 +223,17 @@ function generateQRCode(text, size, margin = 1) {
 
 async function init() {
     if (!applicantId || !API_URL) return;
+
     try {
         const res = await fetch(API_URL + '/api/applicant/' + applicantId);
         const d = await res.json();
         if (!d) return;
 
-        const map = ['name','family','national_id','father_name','birth_date','english_name','english_family','education','gender','shenasname','address','city','postal_code','phone','bank_account','sheba','bank_branch','account_owner','blood_type','driving_ability','doctor_name','doctor_date','medical_code','letter_number','tracking_code'];
+        const map = ['name','family','national_id','father_name','birth_date',
+            'english_name','english_family','education','gender','shenasname',
+            'address','postal_code','phone','bank_account','sheba','bank_branch',
+            'account_owner','blood_type','driving_ability','doctor_name',
+            'doctor_date','medical_code','letter_number','tracking_code'];
         
         map.forEach(key => {
             const el = document.getElementById('field-' + key);
@@ -237,55 +248,64 @@ async function init() {
             try {
                 let dateObj = new Date(d.created_at);
                 document.getElementById('field-created_at').textContent = !isNaN(dateObj) ? dateObj.toLocaleDateString('fa-IR') : d.created_at;
-            } catch(e) { document.getElementById('field-created_at').textContent = d.created_at; }
+            } catch(e) {
+                document.getElementById('field-created_at').textContent = d.created_at;
+            }
         }
 
         document.getElementById('card-title').textContent = d.license_type || '---';
-        
+
+        // متن دقیق برای داخل کیو آر کد شامل نام، کد ملی و نوع گواهینامه
         const verifyText = `${d.name} ${d.family} با کد ملی ${d.national_id} گواهینامه ${d.license_type} تایید شد.`;
+        
+        // نمایش متن روی صفحه
         document.getElementById('verify-text').textContent = verifyText;
         document.getElementById('tracking-code-display').textContent = d.tracking_code || '---';
 
-        // بارکد خط‌خطی: مقدار displayValue به false تغییر کرد تا متن حذف شود
-        const barcodeValue = d.letter_number || d.tracking_code || d.national_id || '123456';
-        try {
-            JsBarcode("#barcode-svg", barcodeValue, {
-                format: "CODE128",
-                width: 2,
-                height: 50,
-                displayValue: false, // <--- متن حذف شد
-                margin: 0
-            });
-        } catch(e) { console.error("خطا در ساخت بارکد", e); }
-
-        // تولید QR
+        // تولید QR Code بزرگ
         const bigQrSrc = generateQRCode(verifyText, 400, 1);
         document.getElementById('qr-code').src = bigQrSrc;
 
+        // نمایش عکس
         if (d.photo_base64) {
             document.getElementById('photo-box').innerHTML = `<img src="${d.photo_base64}" alt="عکس">`;
         } else {
             document.getElementById('photo-box').innerHTML = 'بدون<br>عکس';
         }
-    } catch (e) { console.error(e); }
+
+    } catch (e) {
+        console.error(e);
+    }
 }
 
 window.downloadPDF = function() {
+    const el = document.querySelector('.page');
     html2pdf().set({
-        margin: 0, filename: 'کارت-' + (applicantId || 'new') + '.pdf',
+        margin: 0,
+        filename: 'کارت-' + (applicantId || 'new') + '.pdf',
         image: { type: 'jpeg', quality: 1 },
         html2canvas: { scale: 4, useCORS: true, letterRendering: true, logging: false },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    }).from(document.querySelector('.page')).save();
+    }).from(el).save();
 };
 
 window.downloadImage = function() {
-    const btn = document.querySelector('.btn-img'); const t = btn.textContent; btn.textContent = 'در حال ساخت...';
-    html2canvas(document.querySelector('.page'), { scale: 4, useCORS: true, letterRendering: true, backgroundColor: '#ffffff' })
+    const el = document.querySelector('.page');
+    const btn = document.querySelector('.btn-img');
+    const originalText = btn.textContent;
+    btn.textContent = 'در حال ساخت...';
+    
+    html2canvas(el, { scale: 4, useCORS: true, letterRendering: true, backgroundColor: '#ffffff' })
     .then(canvas => {
-        const link = document.createElement('a'); link.download = 'کارت-' + (applicantId || 'new') + '.png';
-        link.href = canvas.toDataURL('image/png'); link.click(); btn.textContent = t;
-    }).catch(err => { alert('خطا در ذخیره تصویر'); btn.textContent = t; });
+        const link = document.createElement('a');
+        link.download = 'کارت-' + (applicantId || 'new') + '.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        btn.textContent = originalText;
+    }).catch(err => {
+        alert('خطا در ذخیره تصویر');
+        btn.textContent = originalText;
+    });
 };
 
 init();
