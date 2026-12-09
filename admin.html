@@ -3,208 +3,312 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>پنل مدیریت</title>
+<title>فرم درخواست صدور</title>
+<!-- کتابخانه‌ها -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
 <style>
-body { font-family: Tahoma; padding: 20px; background: #f5f5f5; margin: 0; }
-.box { background: #fff; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
-.box h2 { margin-top: 0; }
-input, select { padding: 8px; margin: 4px; border: 1px solid #ccc; border-radius: 4px; width: 210px; font-family: Tahoma; }
-button { padding: 10px 20px; background: #007bff; color: #fff; border: 0; border-radius: 4px; cursor: pointer; font-family: Tahoma; }
-button.danger { background: #dc3545; }
-button.success { background: #28a745; }
-button.small { padding: 5px 10px; font-size: 12px; margin: 0 2px; }
-table { width: 100%; border-collapse: collapse; background: #fff; }
-th, td { padding: 10px; border-bottom: 1px solid #eee; text-align: right; }
-th { background: #f0f0f0; }
-.photo-preview { width: 80px; height: 100px; object-fit: cover; border: 1px solid #ccc; border-radius: 4px; margin-top: 5px; display: none; }
-.note { color: #888; font-size: 12px; margin-top: 10px; }
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+body {
+  font-family: 'Tahoma', 'Arial', sans-serif;
+  background: #525659;
+  margin: 0;
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.page {
+  width: 210mm;
+  height: 297mm;
+  background: #fff;
+  position: relative;
+  padding: 10mm 15mm;
+  box-shadow: 0 0 15px rgba(0,0,0,.5);
+  overflow: hidden;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-weight: bold; }
+td, th { border: 1.5px solid #000; padding: 6px 8px; vertical-align: middle; }
+.label { font-weight: bold; color: #000; white-space: nowrap; }
+.value { font-family: 'Courier New', monospace; font-size: 14px; color: #000; font-weight: bold; }
+
+.header-table td { border: none; border-bottom: 2.5px solid #000; }
+.header-right { text-align: right; line-height: 1.8; font-size: 13px; font-weight: bold; }
+.header-center { text-align: center; }
+
+.logo-container { width: 160px; height: 160px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+.logo-container img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+.header-left { text-align: left; vertical-align: top; padding-top: 10px; }
+
+.photo-box {
+  width: 25mm; height: 35mm; border: 1.5px solid #000; background: #eee;
+  position: absolute; top: 30mm; left: 15mm;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: #666; z-index: 10; overflow: hidden;
+}
+.photo-box img { width: 100%; height: 100%; object-fit: cover; }
+
+.stamp-box {
+  position: absolute; top: 50mm; left: 35mm;
+  border: 2px solid #2e8b57; color: #2e8b57;
+  padding: 5px 15px; transform: rotate(-15deg);
+  font-size: 22px; font-weight: bold; opacity: .7; z-index: 10;
+  background: rgba(255,255,255,0.9);
+}
+
+.btn-group {
+  position: fixed; top: 15px; left: 15px; z-index: 100;
+  display: flex; gap: 10px;
+}
+.action-btn {
+  padding: 12px 20px; color: #fff; border: 0; border-radius: 6px; 
+  font-size: 15px; cursor: pointer; font-family: Tahoma; font-weight: bold;
+  box-shadow: 0 4px 10px rgba(0,0,0,.3); transition: 0.2s;
+}
+.action-btn:hover { opacity: 0.9; transform: translateY(-2px); }
+.btn-pdf { background: #dc3545; }
+.btn-img { background: #28a745; }
+
+@media print {
+  body { background: #fff; padding: 0; }
+  .page { box-shadow: none; margin: 0; }
+  .btn-group { display: none; }
+}
 </style>
 </head>
 <body>
 
-<div class="box">
-  <h2>ثبت رکورد جدید</h2>
-  <form id="form">
-    <input name="name" id="inp-name" placeholder="نام (فارسی)" required>
-    <input name="english_name" id="inp-english_name" placeholder="نام انگلیسی" style="direction: ltr; text-align: left;" required>
-    <input name="family" id="inp-family" placeholder="نام خانوادگی (فارسی)" required>
-    <input name="english_family" id="inp-english_family" placeholder="نام خانوادگی انگلیسی" style="direction: ltr; text-align: left;" required>
-    <input name="national_id" placeholder="کد ملی" required>
-    <input name="father_name" placeholder="نام پدر">
-    <input name="birth_date" placeholder="تاریخ تولد">
-    <input name="letter_number" id="inp-letter_number" placeholder="شماره نامه">
-    <input name="education" placeholder="تحصیلات">
-    <select name="gender">
-      <option value="مرد">مرد</option>
-      <option value="زن">زن</option>
-    </select>
-    <input name="shenasname" placeholder="شماره شناسنامه">
-    <input name="address" placeholder="آدرس">
-    <input name="city" placeholder="شهرستان">
-    <input name="postal_code" placeholder="کد پستی">
-    <input name="phone" placeholder="تلفن">
-    <input name="bank_account" id="inp-bank_account" placeholder="شماره حساب">
-    <input name="sheba" placeholder="شبا">
-    <input name="bank_branch" placeholder="نام شعبه">
-    <input name="account_owner" placeholder="صاحب حساب">
-    <input name="blood_type" placeholder="گروه خونی">
-    <input name="driving_ability" placeholder="توانایی رانندگی">
-    <input name="doctor_name" placeholder="نام پزشک">
-    <input name="doctor_date" placeholder="تاریخ مراجعه پزشک">
-    <input name="medical_code" placeholder="کد نظام پزشکی">
-    
-    <select name="license_type" required>
-      <option value="پایه سوم">پایه سوم</option>
-      <option value="پایه دوم">پایه دوم</option>
-      <option value="پایه یکم">پایه یکم</option>
-      <option value="موتورسیکلت">موتورسیکلت</option>
-      <option value="ویژه">ویژه</option>
-    </select>
-    
-    <input name="created_at" type="date" title="تاریخ ثبت رکورد">
-    <br>
-    <label>عکس متقاضی:</label>
-    <input type="file" id="photo" accept="image/*">
-    <br>
-    <img id="preview" class="photo-preview">
-    <br><br>
-    <button type="submit" class="success">ثبت رکورد</button>
-  </form>
+<div class="btn-group">
+  <button class="action-btn btn-pdf" onclick="downloadPDF()">📥 دانلود PDF</button>
+  <button class="action-btn btn-img" onclick="downloadImage()">🖼️ ذخیره در گالری</button>
 </div>
 
-<div class="box">
-  <h2>لیست رکوردها</h2>
-  <table id="list">
-    <thead>
-      <tr>
-        <th>ID</th><th>نام</th><th>کد ملی</th><th>نوع</th><th>کد رهگیری</th><th>تاریخ ثبت</th><th>عملیات</th>
-      </tr>
-    </thead>
-    <tbody></tbody>
+<div class="page" id="card-content">
+
+  <table class="header-table" style="margin-bottom: 20px;">
+    <tr>
+      <td class="header-right" style="width: 35%;">
+        <div>تاریخ صدور: <span class="value" id="field-created_at">---</span></div>
+        <div style="margin-top: 5px;">شماره ملی: <span class="value" id="field-national_id">---</span></div>
+        
+        <div style="margin-top: 10px;">شماره نامه:</div>
+        <div style="border: 1.5px solid #000; padding: 2px 5px; display: inline-block; margin-bottom: 5px;">
+          <span class="value" id="field-letter_number">---</span>
+        </div>
+      </td>
+      
+      <td class="header-center" style="width: 30%;">
+        <div class="logo-container">
+          <img src="https://raw.githubusercontent.com/emt-medu-ir/Kardex/main/20211017-10-59-35-585.jpg" alt="لوگو">
+        </div>
+        <div style="font-weight: bold; font-size: 14px; margin-top: 5px;">فرم درخواست صدور</div>
+        <div style="font-weight: bold; font-size: 18px;" id="card-title">---</div>
+      </td>
+      
+      <td class="header-left" style="width: 35%;"></td>
+    </tr>
   </table>
-  <div class="note" id="list-note">در حال بارگذاری...</div>
+
+  <div class="photo-box" id="photo-box">عکس<br>اینجا</div>
+  <div class="stamp-box">تایید شد</div>
+
+  <table>
+    <tr>
+      <td style="width:15%;"><span class="label">نام:</span> <span class="value" id="field-name">---</span></td>
+      <td style="width:20%;"><span class="label">نام خانوادگی:</span> <span class="value" id="field-family">---</span></td>
+      <td style="width:20%;"><span class="label">نام پدر:</span> <span class="value" id="field-father_name">---</span></td>
+      <td style="width:15%;"><span class="label">تاریخ تولد:</span> <span class="value" id="field-birth_date">---</span></td>
+    </tr>
+    <tr>
+      <td><span class="label">نام انگلیسی:</span> <span class="value" id="field-english_name">---</span></td>
+      <td><span class="label">نام خانوادگی انگلیسی:</span> <span class="value" id="field-english_family">---</span></td>
+      <td><span class="label">میزان تحصیلات:</span> <span class="value" id="field-education">---</span></td>
+      <td><span class="label">جنسیت:</span> <span class="value" id="field-gender">---</span></td>
+    </tr>
+    <tr>
+      <td colspan="2"><span class="label">شماره شناسنامه:</span> <span class="value" id="field-shenasname">---</span></td>
+      <td colspan="2"><span class="label">توضیحات شناسنامه:</span> <span class="value">---</span></td>
+    </tr>
+    <tr>
+      <td colspan="4" style="background:#e0e0e0; font-weight:bold; font-size:13px; padding:4px 8px;">آدرس:</td>
+    </tr>
+    <tr>
+      <td colspan="2"><span class="label">شهرستان:</span> <span class="value">مشهد</span></td>
+      <td colspan="2"><span class="label">منطقه:</span> <span class="value">---</span></td>
+    </tr>
+    <tr>
+      <td colspan="2"><span class="label">خیابان اصلی:</span> <span class="value" id="field-address">---</span></td>
+      <td colspan="2"><span class="label">خیابان فرعی:</span> <span class="value">---</span></td>
+    </tr>
+    <tr>
+      <td><span class="label">کوچه:</span> <span class="value">---</span></td>
+      <td><span class="label">پلاک:</span> <span class="value">---</span></td>
+      <td><span class="label">کد پستی:</span> <span class="value" id="field-postal_code">---</span></td>
+      <td><span class="label">تلفن:</span> <span class="value" id="field-phone">---</span></td>
+    </tr>
+    <tr>
+      <td colspan="4" style="background:#e0e0e0; font-weight:bold; font-size:13px; padding:4px 8px;">مشخصات اسناد بانکی:</td>
+    </tr>
+    <tr>
+      <td><span class="label">شماره حساب:</span> <span class="value" id="field-bank_account">---</span></td>
+      <td><span class="label">شماره شبا:</span> <span class="value" id="field-sheba">---</span></td>
+      <td><span class="label">نام شعبه:</span> <span class="value" id="field-bank_branch">---</span></td>
+      <td><span class="label">صاحب حساب:</span> <span class="value" id="field-account_owner">---</span></td>
+    </tr>
+    <tr>
+      <td colspan="4" style="background:#e0e0e0; font-weight:bold; font-size:13px; padding:4px 8px;">نتیجه معاینه پزشکی:</td>
+    </tr>
+    <tr>
+      <td><span class="label">گروه خونی:</span> <span class="value" id="field-blood_type">---</span></td>
+      <td><span class="label">توانایی رانندگی:</span> <span class="value" id="field-driving_ability">---</span></td>
+      <td colspan="2"><span class="label">نام پزشک:</span> <span class="value" id="field-doctor_name">---</span></td>
+    </tr>
+    <tr>
+      <td colspan="2"><span class="label">تاریخ مراجعه به پزشک:</span> <span class="value" id="field-doctor_date">---</span></td>
+      <td colspan="2"><span class="label">شماره نظام پزشکی:</span> <span class="value" id="field-medical_code">---</span></td>
+    </tr>
+  </table>
+
+  <div style="display:flex; justify-content:space-between; align-items:center; gap: 15px; margin-top:15px; padding:8px 0; border-top:2px dashed #777;">
+    <div style="font-size:13px; color:#000; flex: 1; line-height:1.8; text-align:justify;">
+      <strong>جهت استعلام بارکد را اسکن کنید:</strong><br>
+      <span id="verify-text" style="font-weight:bold;">---</span>
+    </div>
+    
+    <div style="display:flex; align-items:center; gap: 15px; flex-shrink: 0;">
+      <div style="text-align:center;">
+        <img id="qr-code" style="width:60mm; height:60mm; object-fit:contain;" alt="QR">
+        <div style="font-size:11px; margin-top:2px; font-family: monospace; font-weight:bold;" id="tracking-code-display">---</div>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <script>
 const API_URL = "https://kardex.asnadir361.workers.dev";
+const params = new URLSearchParams(location.search);
+const applicantId = params.get('id');
 
-let photoBase64 = '';
-const photoInput = document.getElementById('photo');
-const preview = document.getElementById('preview');
-const note = document.getElementById('list-note');
-
-function randomize() {
-  document.getElementById('inp-letter_number').value = Math.floor(100000 + Math.random() * 900000);
-  document.getElementById('inp-bank_account').value = Math.floor(10000000 + Math.random() * 90000000);
+// تابع تولید کیوآر کد با کتابخانه qrcode-generator
+function generateQRCode(text, size, margin = 1) {
+    const qr = qrcode(0, 'H'); // H = بالاترین کیفیت خطا
+    qr.addData(text);
+    qr.make();
+    const n = qr.getModuleCount();
+    const cellSize = size / (n + margin * 2);
+    
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = '#000';
+    
+    for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+            if (qr.isDark(r, c)) {
+                ctx.fillRect((c + margin) * cellSize, (r + margin) * cellSize, cellSize, cellSize);
+            }
+        }
+    }
+    return canvas.toDataURL('image/png');
 }
-randomize();
 
-// دیکشنری تبدیل هوشمند
-const D = {};
-function add(s){s.split("|").forEach(e=>{const p=e.trim().split(" ");const fa=p[0];D[fa]=p.slice(1).join(" ").split(",").map(x=>x.trim()).filter(Boolean)})}
-add(`محمد Mohammad,Muhammad,Mohamad|علی Ali|حسین Hossein,Hosein,Hussein|حسن Hassan,Hasan|رضا Reza|مهدی Mahdi,Mehdi|امیر Amir|امیرحسین Amirhossein,Amir Hossein|محمدرضا Mohammadreza,Mohammad Reza|محمدحسین Mohammadhossein|محمدامین Mohammadamin|احمد Ahmad|اکبر Akbar|اصغر Asghar|ابراهیم Ebrahim,Ibrahim|اسماعیل Esmaeil,Ismail|جواد Javad|جعفر Jafar,Jaafar|حامد Hamed|حمید Hamid|خسرو Khosrow,Khosro|رحیم Rahim|سهیل Soheil,Suhail|سیاوش Siavash,Siyavash|سیامک Siamak|عباس Abbas|عرفان Erfan,Irfan|فرهاد Farhad|فرزاد Farzad|فرشاد Farshad|فرید Farid|آرش Arash|آرمان Arman|آرین Aryan|بهرام Bahram|بابک Babak|بهزاد Behzad|پوریا Pouria,Pooria|پویا Pouya,Pooya|پدرام Pedram|پیمان Peyman,Paiman|داریوش Dariush,Dariosh|دانیال Danial,Daniel|سعید Saeed,Saeid,Saied|سینا Sina|سجاد Sajjad,Sajad|شایان Shayan|شهرام Shahram|شهاب Shahab|کاوه Kaveh|کامران Kamran|کیان Kian|کیوان Keyvan,Kayvan|مجید Majid|مسعود Masoud,Massoud|مصطفی Mostafa,Mustafa|مرتضی Morteza,Murtaza|ناصر Naser,Nasser|نیما Nima|هادی Hadi|همایون Homayoun,Humayun|هومن Hooman,Houman|یاسر Yaser,Yasser|یاسین Yasin,Yasseen|یوسف Yousef,Yusuf,Youssef|ماهان Mahan|امین Amin|علیرضا Alireza,Ali Reza|ایمان Iman,Eman|سامان Saman|سیاوش Siavash|وحید Vahid|ویدا Vida|فاطمه Fatemeh,Fatima,Fateme|زهرا Zahra|مریم Maryam,Mariam|سارا Sara,Sarah|نرگس Narges,Nargess|سمیرا Samira|الهام Elham|الهه Elaheh,Elahe|مینا Mina|نازنین Nazanin|پریسا Parisa|پریا Paria|آرزو Arezoo,Arezou,Arezu|ندا Neda|نسترن Nastaran|نگار Negar|ناهید Nahid|لیلا Leila,Leyla,Laila|لیلی Leili,Leyli|مهسا Mahsa|مهناز Mahnaz|مژگان Mozhgan,Mojgan|ژیلا Zhila,Jila|شیرین Shirin|شبنم Shabnam|شادی Shadi|ساناز Sanaz|سحر Sahar|سپیده Sepideh|زینب Zeinab,Zaynab,Zainab|رعنا Rana|رویا Roya|راحله Raheleh,Rahele|فرزانه Farzaneh,Farzane|عاطفه Atefeh,Atefe|عسل Asal|غزل Ghazal|هانیه Haniyeh,Haniye|هلیا Helia|هستی Hasti|یاسمن Yasaman,Yasaman|یگانه Yeganeh,Yegane|پرستو Parastoo,Parastou|پروین Parvin|بهار Bahar|بنفشه Banafsheh,Banafshe|ترانه Taraneh,Tarane|تینا Tina|الناز Elnaz|ملیکا Melika|محدثه Mohaddeseh,Mohadeseh|معصومه Masoumeh,Masoomeh|طاهره Tahereh,Tahere|کیمیا Kimia|کتایون Katayoun,Katayun|نیلوفر Niloofar,Niloufar|شیما Shima|سمانه Samaneh,Samane|مهشید Mahshid|آیدا Aida,Ayda|آتنا Atena,Athena|ستایش Setayesh|پگاه Pegah|مائده Maedeh,Maede|فرناز Farnaz|مهتاب Mahtab|رها Raha
-احمدی Ahmadi|محمدی Mohammadi,Mohamadi|حسینی Hosseini,Hoseini,Hosseyni|رضایی Rezaei,Rezaee,Rezaie|موسوی Mousavi,Musavi,Moosavi|کریمی Karimi|جعفری Jafari|صادقی Sadeghi,Sadeqi|قاسمی Ghasemi,Qasemi|کاظمی Kazemi|اکبری Akbari|علوی Alavi|نوری Nouri,Noori|رحیمی Rahimi|رحمانی Rahmani|یوسفی Yousefi,Yusefi|هاشمی Hashemi|صالحی Salehi|عباسی Abbasi|طاهری Taheri|فرهادی Farhadi|نظری Nazari|حیدری Heidari,Haydari|زارعی Zarei,Zaree|شریفی Sharifi|میرزایی Mirzaei,Mirzaie|عظیمی Azimi|اسدی Asadi|باقری Bagheri,Bagheri|بهرامی Bahrami|تقوی Taghavi,Taqavi|جلالی Jalali|خسروی Khosravi|دهقان Dehghan|رستمی Rostami|سلطانی Soltani|شیرازی Shirazi|طباطبایی Tabatabaei,Tabatabaie|عسگری Asgari,Askari|غفاری Ghaffari,Ghafari|فتحی Fathi|قربانی Ghorbani,Qorbani|کیانی Kiani|گلزار Golzar|لطفی Lotfi|مرادی Moradi|مهدوی Mahdavi|ناصری Naseri|نجفی Najafi|هدایتی Hedayati|همتی Hemmati|اصفهانی Esfahani,Isfahani|تهرانی Tehrani|حسنی Hasani,Hassani|قنبری Ghanbari|سعیدی Saeedi,Saidi|ابراهیمی Ebrahimi|اسماعیلی Esmaeili|کاشانی Kashani|مختاری Mokhtari|برزگر Barzegar|امیری Amiri|صفری Safari|شفیعی Shafiei|فرجی Faraji|جوادی Javadi|عزیزی Azizi|رضوی Razavi|سبحانی Sobhani|ملکی Maleki|پاکزاد Pakzad|کریم Karim|حسینی‌نژاد Hosseininejad`);
+async function init() {
+    if (!applicantId || !API_URL) return;
 
-const C={ب:"b",پ:"p",ت:"t",ث:"s",ج:"j",چ:"ch",ح:"h",خ:"kh",د:"d",ذ:"z",ر:"r",ز:"z",ژ:"zh",س:"s",ش:"sh",ص:"s",ض:"z",ط:"t",ظ:"z",غ:"gh",ف:"f",ق:"gh",ک:"k",ك:"k",گ:"g",ل:"l",م:"m",ن:"n"};
-const SUF=[["زاده","zadeh"],["نژاد","nejad"],["پور","pour"],["فر","far"],["نیا","nia"],["زاد","zad"]];
-function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
-function norm(w){return w.replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u064B-\u0652\u200c\u200f]/g,"").replace(/ۀ/g,"ه").trim()}
-function rule(w){
- for(const [f,e] of SUF){if(w.length>f.length+1&&w.endsWith(f)){const h=rule(w.slice(0,-f.length));return h+e}}
- let o="";const n=w.length;
- for(let i=0;i<n;i++){const c=w[i],nx=w[i+1],pv=w[i-1],end=i===n-1,st=i===0;
-  if(c==="آ"){o+=st?"a":"a";continue}
-  if(c==="ا"){o+=st?"e":"a";if(st&&nx&&"بپتثجچحخدذرزژسشصضطظغفقکگلمن".includes(nx)&&(w[i+2]==="ا"||w[i+2]==="ی"||w[i+2]==="و"))o="a";continue}
-  if(c==="ع"){if(!st)o+="";else o+="a";continue}
-  if(c==="ء"||c==="ئ"||c==="ؤ"){continue}
-  if(c==="و"){o+=st?"v":(end?"o":(nx==="ا"||nx==="ی"?"v":"ou"));continue}
-  if(c==="ی"){o+=(st||nx==="ا"||(pv&&"اوآ".includes(pv)))?"y":"i";continue}
-  if(c==="ه"){o+=end?"eh":"h";continue}
-  if(C[c]!==undefined){o+=C[c];if(st&&nx&&C[nx]!==undefined)o+="a"}
- }
- return o.replace(/^e(?=[bcdfghjklmnpqrstvwxyz])/,"E").replace(/aa+/g,"a")
+    try {
+        const res = await fetch(API_URL + '/api/applicant/' + applicantId);
+        const d = await res.json();
+        if (!d) return;
+
+        const map = ['name','family','national_id','father_name','birth_date',
+            'english_name','english_family','education','gender','shenasname',
+            'address','postal_code','phone','bank_account','sheba','bank_branch',
+            'account_owner','blood_type','driving_ability','doctor_name',
+            'doctor_date','medical_code','letter_number','tracking_code'];
+        
+        map.forEach(key => {
+            const el = document.getElementById('field-' + key);
+            if (el) {
+                if (d[key]) el.textContent = d[key];
+                else if (['doctor_name','doctor_date','medical_code','letter_number'].includes(key)) el.textContent = '';
+                else el.textContent = '---';
+            }
+        });
+
+        if (d.created_at) {
+            try {
+                let dateObj = new Date(d.created_at);
+                document.getElementById('field-created_at').textContent = !isNaN(dateObj) ? dateObj.toLocaleDateString('fa-IR') : d.created_at;
+            } catch(e) {
+                document.getElementById('field-created_at').textContent = d.created_at;
+            }
+        }
+
+        document.getElementById('card-title').textContent = d.license_type || '---';
+
+        // متن دقیق برای داخل کیو آر کد شامل نام، کد ملی و نوع گواهینامه
+        const verifyText = `${d.name} ${d.family} با کد ملی ${d.national_id} گواهینامه ${d.license_type} تایید شد.`;
+        
+        // نمایش متن روی صفحه
+        document.getElementById('verify-text').textContent = verifyText;
+        document.getElementById('tracking-code-display').textContent = d.tracking_code || '---';
+
+        // تولید QR Code بزرگ
+        const bigQrSrc = generateQRCode(verifyText, 400, 1);
+        document.getElementById('qr-code').src = bigQrSrc;
+
+        // نمایش عکس
+        if (d.photo_base64) {
+            document.getElementById('photo-box').innerHTML = `<img src="${d.photo_base64}" alt="عکس">`;
+        } else {
+            document.getElementById('photo-box').innerHTML = 'بدون<br>عکس';
+        }
+
+    } catch (e) {
+        console.error(e);
+    }
 }
-function conv(w){const k=norm(w);if(D[k])return{fa:w,en:D[k][0],alts:D[k].slice(1),exact:true};return{fa:w,en:cap(rule(k)),alts:[],exact:false}}
 
-document.getElementById('inp-name').addEventListener('input', e => {
-    const val = e.target.value.trim();
-    if(!val) { document.getElementById('inp-english_name').value = ''; return; }
-    document.getElementById('inp-english_name').value = val.split(/\s+/).map(conv).map(x => x.en).join(' ');
-});
-document.getElementById('inp-family').addEventListener('input', e => {
-    const val = e.target.value.trim();
-    if(!val) { document.getElementById('inp-english_family').value = ''; return; }
-    document.getElementById('inp-english_family').value = val.split(/\s+/).map(conv).map(x => x.en).join(' ');
-});
+window.downloadPDF = function() {
+    const el = document.querySelector('.page');
+    html2pdf().set({
+        margin: 0,
+        filename: 'کارت-' + (applicantId || 'new') + '.pdf',
+        image: { type: 'jpeg', quality: 1 },
+        html2canvas: { scale: 4, useCORS: true, letterRendering: true, logging: false },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    }).from(el).save();
+};
 
-photoInput.addEventListener('change', e => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    const img = new Image();
-    img.onload = () => {
-      const max = 600; 
-      const scale = Math.min(1, max / Math.max(img.width, img.height));
-      const c = document.createElement('canvas');
-      c.width = img.width * scale; c.height = img.height * scale;
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      photoBase64 = c.toDataURL('image/jpeg', 0.8); 
-      preview.src = photoBase64; preview.style.display = 'block';
-    };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
-});
-
-document.getElementById('form').addEventListener('submit', async e => {
-  e.preventDefault();
-  const data = Object.fromEntries(new FormData(e.target).entries());
-  data.photo_base64 = photoBase64;
-  data.created_at = data.created_at ? new Date(data.created_at).toISOString() : new Date().toISOString();
-
-  try {
-    const res = await fetch(API_URL + '/api/register', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+window.downloadImage = function() {
+    const el = document.querySelector('.page');
+    const btn = document.querySelector('.btn-img');
+    const originalText = btn.textContent;
+    btn.textContent = 'در حال ساخت...';
+    
+    html2canvas(el, { scale: 4, useCORS: true, letterRendering: true, backgroundColor: '#ffffff' })
+    .then(canvas => {
+        const link = document.createElement('a');
+        link.download = 'کارت-' + (applicantId || 'new') + '.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        btn.textContent = originalText;
+    }).catch(err => {
+        alert('خطا در ذخیره تصویر');
+        btn.textContent = originalText;
     });
-    const out = await res.json();
-    if (res.ok && out.success) {
-      alert('✅ ثبت شد. کد رهگیری: ' + (out.tracking || ''));
-      e.target.reset(); preview.style.display = 'none'; photoBase64 = ''; randomize(); loadList();
-    } else { alert('❌ خطا: ' + (out.error || res.status)); }
-  } catch (err) { alert('❌ خطای اتصال: ' + err.message); }
-});
+};
 
-async function loadList() {
-  try {
-    const res = await fetch(API_URL + '/api/applicants');
-    const data = await res.json();
-    const tbody = document.querySelector('#list tbody');
-    tbody.innerHTML = '';
-    data.forEach(d => {
-      let fDate = '---';
-      if (d.created_at) { try { fDate = new Date(d.created_at).toLocaleDateString('fa-IR'); } catch(e){} }
-      const tr = document.createElement('tr');
-      [d.id, d.name + ' ' + d.family, d.national_id, d.license_type, d.tracking_code, fDate].forEach(v => {
-        const td = document.createElement('td'); td.textContent = v ?? ''; tr.appendChild(td);
-      });
-      const tdAct = document.createElement('td');
-      const bPdf = document.createElement('button'); bPdf.className = 'small'; bPdf.textContent = '📄 PDF'; bPdf.onclick = () => window.open('index.html?id=' + d.id, '_blank');
-      const bDel = document.createElement('button'); bDel.className = 'small danger'; bDel.textContent = '🗑️'; bDel.onclick = () => removeItem(d.id);
-      tdAct.appendChild(bPdf); tdAct.appendChild(bDel);
-      tr.appendChild(tdAct); tbody.appendChild(tr);
-    });
-    note.textContent = data.length + ' رکورد ثبت شده';
-  } catch (err) { note.textContent = '❌ خطا در اتصال'; }
-}
-
-async function removeItem(id) {
-  if (!confirm('حذف شود؟')) return;
-  await fetch(API_URL + '/api/applicant/' + id, { method: 'DELETE' });
-  loadList();
-}
-
-loadList();
+init();
 </script>
 </body>
 </html>
