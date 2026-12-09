@@ -174,7 +174,7 @@ document.getElementById('form').addEventListener('submit', async e => {
   data.created_at = data.created_at ? new Date(data.created_at).toISOString() : new Date().toISOString();
 
   try {
-    const res = await fetch(API_URL + '/api/register', {
+    const res = await fetch(API_URL + '/api/register?t=' + Date.now(), {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
     });
     const out = await res.json();
@@ -187,7 +187,7 @@ document.getElementById('form').addEventListener('submit', async e => {
 
 async function loadList() {
   try {
-    const res = await fetch(API_URL + '/api/applicants');
+    const res = await fetch(API_URL + '/api/applicants?t=' + Date.now());
     const data = await res.json();
     const tbody = document.querySelector('#list tbody');
     tbody.innerHTML = '';
@@ -211,10 +211,10 @@ async function loadList() {
 async function removeItem(id) {
   if (!confirm('حذف شود؟')) return;
   try {
-      const res = await fetch(API_URL + '/api/applicant/' + id, { method: 'DELETE' });
+      const res = await fetch(API_URL + '/api/applicant/' + id + '?t=' + Date.now(), { method: 'DELETE' });
       const data = await res.json();
       if (res.ok) {
-          loadList(); // رفرش خودکار لیست
+          loadList(); 
       } else {
           alert('خطا در حذف: ' + (data.error || 'ناشناخته'));
       }
