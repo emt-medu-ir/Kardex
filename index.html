@@ -138,7 +138,8 @@ td, th { border: 1.5px solid #000; padding: 6px 8px; vertical-align: middle; }
       <td colspan="4" style="background:#e0e0e0; font-weight:bold; font-size:13px; padding:4px 8px;">آدرس:</td>
     </tr>
     <tr>
-      <td colspan="2"><span class="label">شهرستان:</span> <span class="value">مشهد</span></td>
+      <!-- شهرستان پویا -->
+      <td colspan="2"><span class="label">شهرستان:</span> <span class="value" id="field-city">---</span></td>
       <td colspan="2"><span class="label">منطقه:</span> <span class="value">---</span></td>
     </tr>
     <tr>
@@ -182,7 +183,8 @@ td, th { border: 1.5px solid #000; padding: 6px 8px; vertical-align: middle; }
     
     <div style="display:flex; align-items:center; gap: 15px; flex-shrink: 0;">
       <div style="text-align:center;">
-        <img id="qr-code" style="width:60mm; height:60mm; object-fit:contain;" alt="QR">
+        <!-- سایز کیو آر کد 30 درصد کوچک تر شد (از 60mm به 42mm) -->
+        <img id="qr-code" style="width:42mm; height:42mm; object-fit:contain;" alt="QR">
         <div style="font-size:11px; margin-top:2px; font-family: monospace; font-weight:bold;" id="tracking-code-display">---</div>
       </div>
     </div>
@@ -195,27 +197,21 @@ const API_URL = "https://kardex.asnadir361.workers.dev";
 const params = new URLSearchParams(location.search);
 const applicantId = params.get('id');
 
-// تابع تولید کیوآر کد با کتابخانه qrcode-generator
+// تابع تولید کیوآر کد
 function generateQRCode(text, size, margin = 1) {
-    const qr = qrcode(0, 'H'); // H = بالاترین کیفیت خطا
+    const qr = qrcode(0, 'H');
     qr.addData(text);
     qr.make();
     const n = qr.getModuleCount();
     const cellSize = size / (n + margin * 2);
-    
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = size;
     const ctx = canvas.getContext('2d');
-    
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size);
     ctx.fillStyle = '#000';
-    
     for (let r = 0; r < n; r++) {
         for (let c = 0; c < n; c++) {
-            if (qr.isDark(r, c)) {
-                ctx.fillRect((c + margin) * cellSize, (r + margin) * cellSize, cellSize, cellSize);
-            }
+            if (qr.isDark(r, c)) ctx.fillRect((c + margin) * cellSize, (r + margin) * cellSize, cellSize, cellSize);
         }
     }
     return canvas.toDataURL('image/png');
@@ -231,7 +227,7 @@ async function init() {
 
         const map = ['name','family','national_id','father_name','birth_date',
             'english_name','english_family','education','gender','shenasname',
-            'address','postal_code','phone','bank_account','sheba','bank_branch',
+            'address','city','postal_code','phone','bank_account','sheba','bank_branch',
             'account_owner','blood_type','driving_ability','doctor_name',
             'doctor_date','medical_code','letter_number','tracking_code'];
         
@@ -255,18 +251,14 @@ async function init() {
 
         document.getElementById('card-title').textContent = d.license_type || '---';
 
-        // متن دقیق برای داخل کیو آر کد شامل نام، کد ملی و نوع گواهینامه
         const verifyText = `${d.name} ${d.family} با کد ملی ${d.national_id} گواهینامه ${d.license_type} تایید شد.`;
         
-        // نمایش متن روی صفحه
         document.getElementById('verify-text').textContent = verifyText;
         document.getElementById('tracking-code-display').textContent = d.tracking_code || '---';
 
-        // تولید QR Code بزرگ
         const bigQrSrc = generateQRCode(verifyText, 400, 1);
         document.getElementById('qr-code').src = bigQrSrc;
 
-        // نمایش عکس
         if (d.photo_base64) {
             document.getElementById('photo-box').innerHTML = `<img src="${d.photo_base64}" alt="عکس">`;
         } else {
