@@ -27,8 +27,10 @@ th { background: #f0f0f0; }
   <form id="form">
     <input name="name" id="inp-name" placeholder="نام (فارسی)" required>
     <input name="english_name" id="inp-english_name" placeholder="نام انگلیسی" style="direction: ltr; text-align: left;" required>
+    
     <input name="family" id="inp-family" placeholder="نام خانوادگی (فارسی)" required>
     <input name="english_family" id="inp-english_family" placeholder="نام خانوادگی انگلیسی" style="direction: ltr; text-align: left;" required>
+    
     <input name="national_id" placeholder="کد ملی" required>
     <input name="father_name" placeholder="نام پدر">
     <input name="birth_date" placeholder="تاریخ تولد">
@@ -77,7 +79,13 @@ th { background: #f0f0f0; }
   <table id="list">
     <thead>
       <tr>
-        <th>ID</th><th>نام</th><th>کد ملی</th><th>نوع</th><th>کد رهگیری</th><th>تاریخ ثبت</th><th>عملیات</th>
+        <th>ID</th>
+        <th>نام</th>
+        <th>کد ملی</th>
+        <th>نوع</th>
+        <th>کد رهگیری</th>
+        <th>تاریخ ثبت</th>
+        <th>عملیات</th>
       </tr>
     </thead>
     <tbody></tbody>
@@ -99,7 +107,7 @@ function randomize() {
 }
 randomize();
 
-// دیکشنری تبدیل هوشمند
+// دیکشنری تبدیل نام
 const D = {};
 function add(s){s.split("|").forEach(e=>{const p=e.trim().split(" ");const fa=p[0];D[fa]=p.slice(1).join(" ").split(",").map(x=>x.trim()).filter(Boolean)})}
 add(`محمد Mohammad,Muhammad,Mohamad|علی Ali|حسین Hossein,Hosein,Hussein|حسن Hassan,Hasan|رضا Reza|مهدی Mahdi,Mehdi|امیر Amir|امیرحسین Amirhossein,Amir Hossein|محمدرضا Mohammadreza,Mohammad Reza|محمدحسین Mohammadhossein|محمدامین Mohammadamin|احمد Ahmad|اکبر Akbar|اصغر Asghar|ابراهیم Ebrahim,Ibrahim|اسماعیل Esmaeil,Ismail|جواد Javad|جعفر Jafar,Jaafar|حامد Hamed|حمید Hamid|خسرو Khosrow,Khosro|رحیم Rahim|سهیل Soheil,Suhail|سیاوش Siavash,Siyavash|سیامک Siamak|عباس Abbas|عرفان Erfan,Irfan|فرهاد Farhad|فرزاد Farzad|فرشاد Farshad|فرید Farid|آرش Arash|آرمان Arman|آرین Aryan|بهرام Bahram|بابک Babak|بهزاد Behzad|پوریا Pouria,Pooria|پویا Pouya,Pooya|پدرام Pedram|پیمان Peyman,Paiman|داریوش Dariush,Dariosh|دانیال Danial,Daniel|سعید Saeed,Saeid,Saied|سینا Sina|سجاد Sajjad,Sajad|شایان Shayan|شهرام Shahram|شهاب Shahab|کاوه Kaveh|کامران Kamran|کیان Kian|کیوان Keyvan,Kayvan|مجید Majid|مسعود Masoud,Massoud|مصطفی Mostafa,Mustafa|مرتضی Morteza,Murtaza|ناصر Naser,Nasser|نیما Nima|هادی Hadi|همایون Homayoun,Humayun|هومن Hooman,Houman|یاسر Yaser,Yasser|یاسین Yasin,Yasseen|یوسف Yousef,Yusuf,Youssef|ماهان Mahan|امین Amin|علیرضا Alireza,Ali Reza|ایمان Iman,Eman|سامان Saman|سیاوش Siavash|وحید Vahid|ویدا Vida|فاطمه Fatemeh,Fatima,Fateme|زهرا Zahra|مریم Maryam,Mariam|سارا Sara,Sarah|نرگس Narges,Nargess|سمیرا Samira|الهام Elham|الهه Elaheh,Elahe|مینا Mina|نازنین Nazanin|پریسا Parisa|پریا Paria|آرزو Arezoo,Arezou,Arezu|ندا Neda|نسترن Nastaran|نگار Negar|ناهید Nahid|لیلا Leila,Leyla,Laila|لیلی Leili,Leyli|مهسا Mahsa|مهناز Mahnaz|مژگان Mozhgan,Mojgan|ژیلا Zhila,Jila|شیرین Shirin|شبنم Shabnam|شادی Shadi|ساناز Sanaz|سحر Sahar|سپیده Sepideh|زینب Zeinab,Zaynab,Zainab|رعنا Rana|رویا Roya|راحله Raheleh,Rahele|فرزانه Farzaneh,Farzane|عاطفه Atefeh,Atefe|عسل Asal|غزل Ghazal|هانیه Haniyeh,Haniye|هلیا Helia|هستی Hasti|یاسمن Yasaman,Yasaman|یگانه Yeganeh,Yegane|پرستو Parastoo,Parastou|پروین Parvin|بهار Bahar|بنفشه Banafsheh,Banafshe|ترانه Taraneh,Tarane|تینا Tina|الناز Elnaz|ملیکا Melika|محدثه Mohaddeseh,Mohadeseh|معصومه Masoumeh,Masoomeh|طاهره Tahereh,Tahere|کیمیا Kimia|کتایون Katayoun,Katayun|نیلوفر Niloofar,Niloufar|شیما Shima|سمانه Samaneh,Samane|مهشید Mahshid|آیدا Aida,Ayda|آتنا Atena,Athena|ستایش Setayesh|پگاه Pegah|مائده Maedeh,Maede|فرناز Farnaz|مهتاب Mahtab|رها Raha
@@ -129,12 +137,14 @@ function conv(w){const k=norm(w);if(D[k])return{fa:w,en:D[k][0],alts:D[k].slice(
 document.getElementById('inp-name').addEventListener('input', e => {
     const val = e.target.value.trim();
     if(!val) { document.getElementById('inp-english_name').value = ''; return; }
-    document.getElementById('inp-english_name').value = val.split(/\s+/).map(conv).map(x => x.en).join(' ');
+    const converted = val.split(/\s+/).map(conv).map(x => x.en).join(' ');
+    document.getElementById('inp-english_name').value = converted;
 });
 document.getElementById('inp-family').addEventListener('input', e => {
     const val = e.target.value.trim();
     if(!val) { document.getElementById('inp-english_family').value = ''; return; }
-    document.getElementById('inp-english_family').value = val.split(/\s+/).map(conv).map(x => x.en).join(' ');
+    const converted = val.split(/\s+/).map(conv).map(x => x.en).join(' ');
+    document.getElementById('inp-english_family').value = converted;
 });
 
 photoInput.addEventListener('change', e => {
@@ -200,8 +210,17 @@ async function loadList() {
 
 async function removeItem(id) {
   if (!confirm('حذف شود؟')) return;
-  await fetch(API_URL + '/api/applicant/' + id, { method: 'DELETE' });
-  loadList();
+  try {
+      const res = await fetch(API_URL + '/api/applicant/' + id, { method: 'DELETE' });
+      const data = await res.json();
+      if (res.ok) {
+          loadList(); // رفرش خودکار لیست
+      } else {
+          alert('خطا در حذف: ' + (data.error || 'ناشناخته'));
+      }
+  } catch (err) {
+      alert('خطا در ارتباط با سرور');
+  }
 }
 
 loadList();
