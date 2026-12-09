@@ -27,10 +27,8 @@ th { background: #f0f0f0; }
   <form id="form">
     <input name="name" id="inp-name" placeholder="نام (فارسی)" required>
     <input name="english_name" id="inp-english_name" placeholder="نام انگلیسی" style="direction: ltr; text-align: left;" required>
-    
     <input name="family" id="inp-family" placeholder="نام خانوادگی (فارسی)" required>
     <input name="english_family" id="inp-english_family" placeholder="نام خانوادگی انگلیسی" style="direction: ltr; text-align: left;" required>
-    
     <input name="national_id" placeholder="کد ملی" required>
     <input name="father_name" placeholder="نام پدر">
     <input name="birth_date" placeholder="تاریخ تولد">
@@ -42,6 +40,7 @@ th { background: #f0f0f0; }
     </select>
     <input name="shenasname" placeholder="شماره شناسنامه">
     <input name="address" placeholder="آدرس">
+    <input name="city" placeholder="شهرستان">
     <input name="postal_code" placeholder="کد پستی">
     <input name="phone" placeholder="تلفن">
     <input name="bank_account" id="inp-bank_account" placeholder="شماره حساب">
@@ -54,7 +53,6 @@ th { background: #f0f0f0; }
     <input name="doctor_date" placeholder="تاریخ مراجعه پزشک">
     <input name="medical_code" placeholder="کد نظام پزشکی">
     
-    <!-- لیست گواهینامه‌ها -->
     <select name="license_type" required>
       <option value="پایه سوم">پایه سوم</option>
       <option value="پایه دوم">پایه دوم</option>
@@ -79,13 +77,7 @@ th { background: #f0f0f0; }
   <table id="list">
     <thead>
       <tr>
-        <th>ID</th>
-        <th>نام</th>
-        <th>کد ملی</th>
-        <th>نوع</th>
-        <th>کد رهگیری</th>
-        <th>تاریخ ثبت</th>
-        <th>عملیات</th>
+        <th>ID</th><th>نام</th><th>کد ملی</th><th>نوع</th><th>کد رهگیری</th><th>تاریخ ثبت</th><th>عملیات</th>
       </tr>
     </thead>
     <tbody></tbody>
@@ -101,16 +93,13 @@ const photoInput = document.getElementById('photo');
 const preview = document.getElementById('preview');
 const note = document.getElementById('list-note');
 
-// تولید شماره نامه و شماره حساب تصادفی
 function randomize() {
   document.getElementById('inp-letter_number').value = Math.floor(100000 + Math.random() * 900000);
   document.getElementById('inp-bank_account').value = Math.floor(10000000 + Math.random() * 90000000);
 }
 randomize();
 
-// ==========================================
-// بخش تبدیل هوشمند نام فارسی به انگلیسی (از کد شما)
-// ==========================================
+// دیکشنری تبدیل هوشمند
 const D = {};
 function add(s){s.split("|").forEach(e=>{const p=e.trim().split(" ");const fa=p[0];D[fa]=p.slice(1).join(" ").split(",").map(x=>x.trim()).filter(Boolean)})}
 add(`محمد Mohammad,Muhammad,Mohamad|علی Ali|حسین Hossein,Hosein,Hussein|حسن Hassan,Hasan|رضا Reza|مهدی Mahdi,Mehdi|امیر Amir|امیرحسین Amirhossein,Amir Hossein|محمدرضا Mohammadreza,Mohammad Reza|محمدحسین Mohammadhossein|محمدامین Mohammadamin|احمد Ahmad|اکبر Akbar|اصغر Asghar|ابراهیم Ebrahim,Ibrahim|اسماعیل Esmaeil,Ismail|جواد Javad|جعفر Jafar,Jaafar|حامد Hamed|حمید Hamid|خسرو Khosrow,Khosro|رحیم Rahim|سهیل Soheil,Suhail|سیاوش Siavash,Siyavash|سیامک Siamak|عباس Abbas|عرفان Erfan,Irfan|فرهاد Farhad|فرزاد Farzad|فرشاد Farshad|فرید Farid|آرش Arash|آرمان Arman|آرین Aryan|بهرام Bahram|بابک Babak|بهزاد Behzad|پوریا Pouria,Pooria|پویا Pouya,Pooya|پدرام Pedram|پیمان Peyman,Paiman|داریوش Dariush,Dariosh|دانیال Danial,Daniel|سعید Saeed,Saeid,Saied|سینا Sina|سجاد Sajjad,Sajad|شایان Shayan|شهرام Shahram|شهاب Shahab|کاوه Kaveh|کامران Kamran|کیان Kian|کیوان Keyvan,Kayvan|مجید Majid|مسعود Masoud,Massoud|مصطفی Mostafa,Mustafa|مرتضی Morteza,Murtaza|ناصر Naser,Nasser|نیما Nima|هادی Hadi|همایون Homayoun,Humayun|هومن Hooman,Houman|یاسر Yaser,Yasser|یاسین Yasin,Yasseen|یوسف Yousef,Yusuf,Youssef|ماهان Mahan|امین Amin|علیرضا Alireza,Ali Reza|ایمان Iman,Eman|سامان Saman|سیاوش Siavash|وحید Vahid|ویدا Vida|فاطمه Fatemeh,Fatima,Fateme|زهرا Zahra|مریم Maryam,Mariam|سارا Sara,Sarah|نرگس Narges,Nargess|سمیرا Samira|الهام Elham|الهه Elaheh,Elahe|مینا Mina|نازنین Nazanin|پریسا Parisa|پریا Paria|آرزو Arezoo,Arezou,Arezu|ندا Neda|نسترن Nastaran|نگار Negar|ناهید Nahid|لیلا Leila,Leyla,Laila|لیلی Leili,Leyli|مهسا Mahsa|مهناز Mahnaz|مژگان Mozhgan,Mojgan|ژیلا Zhila,Jila|شیرین Shirin|شبنم Shabnam|شادی Shadi|ساناز Sanaz|سحر Sahar|سپیده Sepideh|زینب Zeinab,Zaynab,Zainab|رعنا Rana|رویا Roya|راحله Raheleh,Rahele|فرزانه Farzaneh,Farzane|عاطفه Atefeh,Atefe|عسل Asal|غزل Ghazal|هانیه Haniyeh,Haniye|هلیا Helia|هستی Hasti|یاسمن Yasaman,Yasaman|یگانه Yeganeh,Yegane|پرستو Parastoo,Parastou|پروین Parvin|بهار Bahar|بنفشه Banafsheh,Banafshe|ترانه Taraneh,Tarane|تینا Tina|الناز Elnaz|ملیکا Melika|محدثه Mohaddeseh,Mohadeseh|معصومه Masoumeh,Masoomeh|طاهره Tahereh,Tahere|کیمیا Kimia|کتایون Katayoun,Katayun|نیلوفر Niloofar,Niloufar|شیما Shima|سمانه Samaneh,Samane|مهشید Mahshid|آیدا Aida,Ayda|آتنا Atena,Athena|ستایش Setayesh|پگاه Pegah|مائده Maedeh,Maede|فرناز Farnaz|مهتاب Mahtab|رها Raha
@@ -135,29 +124,19 @@ function rule(w){
  }
  return o.replace(/^e(?=[bcdfghjklmnpqrstvwxyz])/,"E").replace(/aa+/g,"a")
 }
-function conv(w){
- const k=norm(w);
- if(D[k])return{fa:w,en:D[k][0],alts:D[k].slice(1),exact:true};
- return{fa:w,en:cap(rule(k)),alts:[],exact:false}
-}
+function conv(w){const k=norm(w);if(D[k])return{fa:w,en:D[k][0],alts:D[k].slice(1),exact:true};return{fa:w,en:cap(rule(k)),alts:[],exact:false}}
 
-// اتصال تبدیل به فرم
 document.getElementById('inp-name').addEventListener('input', e => {
     const val = e.target.value.trim();
     if(!val) { document.getElementById('inp-english_name').value = ''; return; }
-    const converted = val.split(/\s+/).map(conv).map(x => x.en).join(' ');
-    document.getElementById('inp-english_name').value = converted;
+    document.getElementById('inp-english_name').value = val.split(/\s+/).map(conv).map(x => x.en).join(' ');
 });
-
 document.getElementById('inp-family').addEventListener('input', e => {
     const val = e.target.value.trim();
     if(!val) { document.getElementById('inp-english_family').value = ''; return; }
-    const converted = val.split(/\s+/).map(conv).map(x => x.en).join(' ');
-    document.getElementById('inp-english_family').value = converted;
+    document.getElementById('inp-english_family').value = val.split(/\s+/).map(conv).map(x => x.en).join(' ');
 });
-// ==========================================
 
-// فشرده‌سازی و پیش‌نمایش عکس
 photoInput.addEventListener('change', e => {
   const file = e.target.files[0];
   if (!file) return;
@@ -168,114 +147,63 @@ photoInput.addEventListener('change', e => {
       const max = 600; 
       const scale = Math.min(1, max / Math.max(img.width, img.height));
       const c = document.createElement('canvas');
-      c.width = img.width * scale;
-      c.height = img.height * scale;
+      c.width = img.width * scale; c.height = img.height * scale;
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       photoBase64 = c.toDataURL('image/jpeg', 0.8); 
-      preview.src = photoBase64;
-      preview.style.display = 'block';
+      preview.src = photoBase64; preview.style.display = 'block';
     };
     img.src = ev.target.result;
   };
   reader.readAsDataURL(file);
 });
 
-// ارسال فرم به سرور
 document.getElementById('form').addEventListener('submit', async e => {
   e.preventDefault();
   const data = Object.fromEntries(new FormData(e.target).entries());
   data.photo_base64 = photoBase64;
-  
-  if (data.created_at) {
-    data.created_at = new Date(data.created_at).toISOString();
-  } else {
-    data.created_at = new Date().toISOString();
-  }
+  data.created_at = data.created_at ? new Date(data.created_at).toISOString() : new Date().toISOString();
 
   try {
     const res = await fetch(API_URL + '/api/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
     });
     const out = await res.json();
     if (res.ok && out.success) {
-      alert('✅ ثبت شد. کد رهگیری: ' + (out.tracking || out.tracking_code || ''));
-      e.target.reset();
-      preview.style.display = 'none';
-      photoBase64 = '';
-      randomize();
-      loadList();
-    } else {
-      alert('❌ خطا در ثبت: ' + (out.error || res.status));
-    }
-  } catch (err) {
-    alert('❌ اتصال به سرور برقرار نشد: ' + err.message);
-  }
+      alert('✅ ثبت شد. کد رهگیری: ' + (out.tracking || ''));
+      e.target.reset(); preview.style.display = 'none'; photoBase64 = ''; randomize(); loadList();
+    } else { alert('❌ خطا: ' + (out.error || res.status)); }
+  } catch (err) { alert('❌ خطای اتصال: ' + err.message); }
 });
 
-// بارگذاری لیست رکوردها
 async function loadList() {
   try {
     const res = await fetch(API_URL + '/api/applicants');
     const data = await res.json();
-    if (!Array.isArray(data)) throw new Error(data.error || 'پاسخ نامعتبر');
-    
     const tbody = document.querySelector('#list tbody');
     tbody.innerHTML = '';
-    
     data.forEach(d => {
+      let fDate = '---';
+      if (d.created_at) { try { fDate = new Date(d.created_at).toLocaleDateString('fa-IR'); } catch(e){} }
       const tr = document.createElement('tr');
-      
-      let formattedDate = '---';
-      if (d.created_at) {
-          try {
-              const dateObj = new Date(d.created_at);
-              if (!isNaN(dateObj)) {
-                  formattedDate = dateObj.toLocaleDateString('fa-IR');
-              }
-          } catch(e) {}
-      }
-
-      [d.id, d.name + ' ' + d.family, d.national_id, d.license_type, d.tracking_code, formattedDate].forEach(v => {
-        const td = document.createElement('td');
-        td.textContent = v ?? '';
-        tr.appendChild(td);
+      [d.id, d.name + ' ' + d.family, d.national_id, d.license_type, d.tracking_code, fDate].forEach(v => {
+        const td = document.createElement('td'); td.textContent = v ?? ''; tr.appendChild(td);
       });
-      
-      const tdActions = document.createElement('td');
-      
-      const btnPDF = document.createElement('button');
-      btnPDF.className = 'small';
-      btnPDF.textContent = '📄 PDF';
-      btnPDF.onclick = () => window.open('index.html?id=' + d.id, '_blank');
-      
-      const btnDel = document.createElement('button');
-      btnDel.className = 'small danger';
-      btnDel.textContent = '🗑️';
-      btnDel.onclick = () => removeItem(d.id);
-      
-      tdActions.appendChild(btnPDF);
-      tdActions.appendChild(btnDel);
-      
-      tr.appendChild(tdActions);
-      tbody.appendChild(tr);
+      const tdAct = document.createElement('td');
+      const bPdf = document.createElement('button'); bPdf.className = 'small'; bPdf.textContent = '📄 PDF'; bPdf.onclick = () => window.open('index.html?id=' + d.id, '_blank');
+      const bDel = document.createElement('button'); bDel.className = 'small danger'; bDel.textContent = '🗑️'; bDel.onclick = () => removeItem(d.id);
+      tdAct.appendChild(bPdf); tdAct.appendChild(bDel);
+      tr.appendChild(tdAct); tbody.appendChild(tr);
     });
-    
     note.textContent = data.length + ' رکورد ثبت شده';
-  } catch (err) {
-    note.textContent = '❌ خطا در اتصال: ' + err.message;
-  }
+  } catch (err) { note.textContent = '❌ خطا در اتصال'; }
 }
 
-// حذف رکورد
 async function removeItem(id) {
   if (!confirm('حذف شود؟')) return;
   await fetch(API_URL + '/api/applicant/' + id, { method: 'DELETE' });
   loadList();
 }
 
-// اجرای اولیه
 loadList();
 </script>
 </body>
