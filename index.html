@@ -10,23 +10,9 @@
 <style>
 @page { size: A4; margin: 0; }
 * { box-sizing: border-box; }
-body {
-  font-family: 'Tahoma', sans-serif;
-  background: #525659;
-  margin: 0;
-  padding: 20px;
-  display: flex;
-  justify-content: center;
-}
-.page {
-  width: 210mm;
-  height: 297mm;
-  background: #fff;
-  position: relative;
-  padding: 10mm 15mm;
-  box-shadow: 0 0 15px rgba(0,0,0,.5);
-  overflow: hidden;
-}
+body { font-family: 'Tahoma', sans-serif; background: #525659; margin: 0; padding: 20px; display: flex; justify-content: center; }
+.page { width: 210mm; height: 297mm; background: #fff; position: relative; padding: 10mm 15mm; box-shadow: 0 0 15px rgba(0,0,0,.5); overflow: hidden; }
+
 .main-table { width: 100%; border-collapse: collapse; font-size: 13px; font-weight: bold; margin-top: 15px; }
 .main-table td { border: 1.5px solid #000; padding: 6px 8px; vertical-align: middle; }
 .label { font-weight: bold; color: #000; white-space: nowrap; }
@@ -40,21 +26,10 @@ body {
 .logo-container img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .header-left { text-align: left; }
 
-.photo-box {
-  width: 25mm; height: 35mm; border: 1.5px solid #000; background: #eee;
-  position: absolute; top: 25mm; left: 15mm;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 10px; color: #666; z-index: 10; overflow: hidden;
-}
+.photo-box { width: 25mm; height: 35mm; border: 1.5px solid #000; background: #eee; position: absolute; top: 25mm; left: 15mm; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #666; z-index: 10; overflow: hidden; }
 .photo-box img { width: 100%; height: 100%; object-fit: cover; }
 
-.stamp-box {
-  position: absolute; top: 40mm; left: 30mm;
-  border: 2px solid #2e8b57; color: #2e8b57;
-  padding: 5px 15px; transform: rotate(-15deg);
-  font-size: 22px; font-weight: bold; opacity: .7; z-index: 10;
-  background: rgba(255,255,255,0.9);
-}
+.stamp-box { position: absolute; top: 40mm; left: 30mm; border: 2px solid #2e8b57; color: #2e8b57; padding: 5px 15px; transform: rotate(-15deg); font-size: 22px; font-weight: bold; opacity: .7; z-index: 10; background: rgba(255,255,255,0.9); }
 
 .btn-group { position: fixed; top: 15px; left: 15px; z-index: 100; display: flex; gap: 10px; }
 .action-btn { padding: 12px 20px; color: #fff; border: 0; border-radius: 6px; font-size: 15px; cursor: pointer; font-family: Tahoma; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,.3); transition: 0.2s; }
@@ -160,7 +135,6 @@ body {
     <div style="display:flex; align-items:center; gap: 15px; flex-shrink: 0;">
       <div style="text-align:center;">
         <img id="qr-code" style="width:42mm; height:42mm; object-fit:contain;" alt="QR">
-        <div style="font-size:11px; margin-top:2px; font-family: monospace; font-weight:bold;" id="tracking-code-display">---</div>
       </div>
     </div>
   </div>
@@ -197,7 +171,7 @@ async function init() {
         const d = await res.json();
         if (!d) return;
 
-        const map = ['name','family','national_id','father_name','birth_date','english_name','english_family','education','gender','shenasname','address','city','postal_code','phone','bank_account','sheba','bank_branch','account_owner','blood_type','driving_ability','doctor_name','doctor_date','medical_code','letter_number','tracking_code'];
+        const map = ['name','family','national_id','father_name','birth_date','english_name','english_family','education','gender','shenasname','address','city','postal_code','phone','bank_account','sheba','bank_branch','account_owner','blood_type','driving_ability','doctor_name','doctor_date','medical_code','letter_number'];
         
         map.forEach(key => {
             const el = document.getElementById('field-' + key);
@@ -217,11 +191,11 @@ async function init() {
 
         document.getElementById('card-title').textContent = d.license_type || '---';
         
+        // متن دقیق کیو آر کد (بدون TRK)
         const verifyText = `${d.name} ${d.family} با کد ملی ${d.national_id} گواهینامه ${d.license_type} تایید شد.`;
         document.getElementById('verify-text').textContent = verifyText;
-        document.getElementById('tracking-code-display').textContent = d.tracking_code || '---';
 
-        // فقط کیو آر کد تولید میشه (بارکد خط خطی کاملا حذف شده)
+        // تولید کیو آر کد فقط با متن فارسی
         const bigQrSrc = generateQRCode(verifyText, 400, 1);
         document.getElementById('qr-code').src = bigQrSrc;
 
